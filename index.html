@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1c1917">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>今日穿搭 · 智能衣橱</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ========== 启动闪屏 ========== -->
+<div id="splash" class="splash">
+  <div class="splash-logo">
+    <svg viewBox="0 0 64 64" width="56" height="56">
+      <path d="M20 8 L32 16 L44 8 L54 14 L48 26 L52 52 L12 52 L16 26 L10 14 Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="32" cy="34" r="7" fill="none" stroke="currentColor" stroke-width="2.5"/>
+    </svg>
+  </div>
+  <div class="splash-title">今日穿搭</div>
+  <div class="splash-sub">你的私人衣橱管家</div>
+</div>
+
+<!-- ========== 主应用 ========== -->
+<div id="app" class="app hidden">
+
+  <!-- 顶部栏 -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="greeting" id="greeting">早上好</div>
+      <div class="date-str" id="dateStr"></div>
+    </div>
+    <div class="topbar-right">
+      <button class="icon-btn" id="btnWeather" title="天气">
+        <span id="weatherIcon">⛅</span>
+      </button>
+      <button class="icon-btn" id="btnSettings" title="设置">⚙️</button>
+    </div>
+  </header>
+
+  <!-- 天气条 -->
+  <div class="weather-bar" id="weatherBar">
+    <div class="wb-main">
+      <span class="wb-icon" id="wbIcon">⛅</span>
+      <div class="wb-info">
+        <div class="wb-temp" id="wbTemp">--°</div>
+        <div class="wb-desc" id="wbDesc">获取天气中…</div>
+      </div>
+    </div>
+    <div class="wb-tip" id="wbTip"></div>
+  </div>
+
+  <!-- 页面容器 -->
+  <main class="pages">
+
+    <!-- ===== 页面1：今日推荐 ===== -->
+    <section class="page active" id="page-today">
+      <div class="page-head">
+        <h2>今日推荐</h2>
+        <button class="btn-ghost" id="btnReroll">🎲 换一套</button>
+      </div>
+
+      <div class="recommend-card" id="recommendCard">
+        <div class="empty-state" id="emptyRecommend">
+          <div class="empty-icon">👗</div>
+          <p>衣橱还是空的</p>
+          <span>先去添加几件衣服吧</span>
+          <button class="btn-primary" onclick="App.go('closet')">去添加衣服</button>
+        </div>
+      </div>
+
+      <div id="todayExtra" class="hidden">
+        <div class="block-title">搭配理由</div>
+        <div class="reason-box" id="reasonBox"></div>
+
+        <div class="block-title">备选方案</div>
+        <div class="alt-list" id="altList"></div>
+      </div>
+    </section>
+
+    <!-- ===== 页面2：我的衣橱 ===== -->
+    <section class="page" id="page-closet">
+      <div class="page-head">
+        <h2>我的衣橱</h2>
+        <span class="count-badge" id="closetCount">0 件</span>
+      </div>
+
+      <div class="filter-chips" id="categoryChips"></div>
+      <div class="sub-bar">
+        <select id="sortSelect" class="mini-select">
+          <option value="new">最近添加</option>
+          <option value="wear">最少穿着</option>
+          <option value="fav">收藏优先</option>
+        </select>
+        <label class="switch-label">
+          <input type="checkbox" id="onlyFav"><span>只看收藏</span>
+        </label>
+      </div>
+
+      <div class="closet-grid" id="closetGrid"></div>
+    </section>
+
+    <!-- ===== 页面3：日历 ===== -->
+    <section class="page" id="page-calendar">
+      <div class="page-head"><h2>穿搭日历</h2></div>
+      <div class="cal-head">
+        <button class="icon-btn" id="calPrev">‹</button>
+        <span id="calTitle"></span>
+        <button class="icon-btn" id="calNext">›</button>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="block-title">当月穿着统计</div>
+      <div class="stat-row" id="statRow"></div>
+    </section>
+
+    <!-- ===== 页面4：我的 ===== -->
+    <section class="page" id="page-me">
+      <div class="page-head"><h2>我的</h2></div>
+
+      <div class="me-card">
+        <div class="me-title">基础信息</div>
+        <div class="form-row">
+          <label>性别风格</label>
+          <select id="setStyle">
+            <option value="universal">中性</option>
+            <option value="female">女装</option>
+            <option value="male">男装</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>常用场景</label>
+          <select id="setOccasion">
+            <option value="casual">日常休闲</option>
+            <option value="work">通勤上班</option>
+            <option value="date">约会聚会</option>
+            <option value="sport">运动健身</option>
+            <option value="formal">正式场合</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>城市</label>
+          <input type="text" id="setCity" placeholder="青岛" value="青岛">
+        </div>
+        <button class="btn-primary sm" id="btnSaveProfile">保存设置</button>
+      </div>
+
+      <div class="me-card">
+        <div class="me-title">衣橱数据</div>
+        <div class="stat-row" id="meStat"></div>
+      </div>
+
+      <div class="me-card">
+        <div class="me-title">数据管理</div>
+        <button class="btn-ghost block" id="btnExport">📤 导出衣橱数据</button>
+        <button class="btn-ghost block" id="btnImport">📥 导入数据</button>
+        <input type="file" id="fileImport" accept=".json" class="hidden">
+        <button class="btn-danger block" id="btnClear">🗑 清空全部数据</button>
+      </div>
+
+      <div class="app-info">
+        今日穿搭 v1.0 · 数据全部保存在本机浏览器<br>
+        支持添加到手机主屏幕，像原生APP一样使用
+      </div>
+    </section>
+  </main>
+
+  <!-- 底部导航 -->
+  <nav class="tabbar">
+    <button class="tab active" data-page="today"><i>✨</i><span>推荐</span></button>
+    <button class="tab" data-page="closet"><i>👚</i><span>衣橱</span></button>
+    <button class="tab" data-page="calendar"><i>📅</i><span>日历</span></button>
+    <button class="tab" data-page="me"><i>👤</i><span>我的</span></button>
+  </nav>
+
+  <!-- 拍照/上传悬浮按钮 -->
+  <button class="fab" id="fabAdd" title="添加衣服">+</button>
+  <input type="file" id="fileInput" accept="image/*" capture="environment" class="hidden" multiple>
+</div>
+
+<!-- ========== 服装信息弹窗 ========== -->
+<div class="modal hidden" id="modalItem">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span id="modalTitle">添加衣物</span>
+      <button class="close-btn" id="closeModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="preview-wrap">
+        <img id="itemPreview" src="" alt="预览">
+        <button class="btn-ghost xs" id="btnChangeImg">重新选图</button>
+      </div>
+      <div class="ai-tip" id="aiTip">🤖 正在识别服装…</div>
+
+      <div class="form-row"><label>名称</label><input type="text" id="fName" placeholder="如：米色针织开衫"></div>
+      <div class="form-row">
+        <label>类别</label>
+        <select id="fCategory"></select>
+      </div>
+      <div class="form-row"><label>颜色</label>
+        <div class="color-picker" id="colorPicker"></div>
+      </div>
+      <div class="form-row"><label>厚度</label>
+        <div class="seg" id="segThick">
+          <button data-v="1">薄</button><button data-v="2" class="on">中</button><button data-v="3">厚</button>
+        </div>
+      </div>
+      <div class="form-row"><label>风格</label>
+        <div class="chips-multi" id="styleTags"></div>
+      </div>
+      <div class="form-row"><label>适用场合</label>
+        <div class="chips-multi" id="occTags"></div>
+      </div>
+      <div class="form-row"><label>备注</label><input type="text" id="fNote" placeholder="选填"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-danger sm" id="btnDelItem">删除</button>
+      <button class="btn-primary" id="btnSaveItem">保存到衣橱</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 衣物详情/大图弹窗 ========== -->
+<div class="modal hidden" id="modalDetail">
+  <div class="modal-box detail-box">
+    <div class="modal-head">
+      <span>衣物详情</span>
+      <button class="close-btn" id="closeDetail">✕</button>
+    </div>
+    <div class="modal-body">
+      <img id="detailImg" class="detail-img" src="" alt="">
+      <div id="detailInfo" class="detail-info"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="js/db.js"></script>
+<script src="js/style-engine.js"></script>
+<script src="js/weather.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
